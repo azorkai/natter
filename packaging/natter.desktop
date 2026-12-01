@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=natter
+GenericName=Slack client
+Comment=Lightweight native Slack desktop client
+Exec=natter
+Icon=natter
+Terminal=false
+Categories=Network;InstantMessaging;Chat;
+Keywords=slack;chat;messaging;
+StartupWMClass=natter

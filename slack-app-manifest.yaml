@@ -1,0 +1,71 @@
+# Slack app manifest for natter.
+#
+# Create your own app from it at https://api.slack.com/apps -> Create New App -> From a manifest,
+# pick your workspace, paste this file, then:
+#   1. Install the app to the workspace (OAuth & Permissions -> Install to Workspace) and copy the
+#      User OAuth Token (xoxp-...).
+#   2. Basic Information -> App-Level Tokens -> Generate a token with the `connections:write`
+#      scope and copy it (xapp-...). Socket Mode needs it.
+# Paste both into natter. Nothing in this app is public; it only acts as you, with your access.
+#
+# `pkce_enabled` lets natter's "Sign in with Slack" button work without a client secret. Slack
+# makes this setting one-way (it marks the app as a public client). If you only want to paste
+# tokens, you can delete that line before creating the app.
+display_information:
+  name: natter
+  description: A lightweight native desktop client (natter) for this workspace.
+  long_description: natter is an open-source, Electron-free Slack desktop client written in Rust. This app gives your natter installation access to the conversations you can already see, as you. It has no bot user, stores nothing on any server and receives events over Socket Mode, so it needs no public URL.
+  background_color: "#1c1f26"
+oauth_config:
+  redirect_urls:
+    - http://localhost:47823/natter/callback
+  scopes:
+    user:
+      - channels:history
+      - channels:read
+      - channels:write
+      - groups:history
+      - groups:read
+      - groups:write
+      - im:history
+      - im:read
+      - im:write
+      - mpim:history
+      - mpim:read
+      - mpim:write
+      - users:read
+      - users.profile:read
+      - chat:write
+      - reactions:read
+      - reactions:write
+      - files:read
+      - files:write
+      - search:read
+      - emoji:read
+      - team:read
+  pkce_enabled: true
+settings:
+  event_subscriptions:
+    user_events:
+      - message.channels
+      - message.groups
+      - message.im
+      - message.mpim
+      - reaction_added
+      - reaction_removed
+      - channel_created
+      - channel_rename
+      - channel_archive
+      - channel_left
+      - member_joined_channel
+      - member_left_channel
+      - group_left
+      - group_rename
+      - im_created
+      - user_change
+      - emoji_changed
+  interactivity:
+    is_enabled: false
+  org_deploy_enabled: false
+  socket_mode_enabled: true
+  token_rotation_enabled: false
