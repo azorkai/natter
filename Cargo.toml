@@ -1,0 +1,53 @@
+[package]
+name = "natter"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "A lightweight native Slack desktop client written in Rust. No Electron, no WebView."
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+repository = "https://github.com/azorkai/natter"
+homepage = "https://github.com/azorkai/natter"
+documentation = "https://github.com/azorkai/natter#readme"
+keywords = ["slack", "chat", "egui", "desktop", "client"]
+categories = ["gui", "network-programming"]
+exclude = ["docs/screens/*", "tests/snapshots/*", ".github/*"]
+
+[dependencies]
+eframe = { version = "0.38", default-features = false, features = ["accesskit", "default_fonts", "glow", "wayland", "x11", "clipboard", "links"] }
+egui = "0.38"
+ureq = { version = "3", default-features = false, features = ["rustls", "gzip"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+webpki-roots = "1"
+tungstenite = { version = "0.30", default-features = false, features = ["handshake"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
+directories = "6"
+log = "0.4"
+env_logger = { version = "0.11", default-features = false, features = ["humantime"] }
+anyhow = "1"
+rand = "0.9"
+sha2 = "0.10"
+base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+emojis = "0.9"
+# OS credential store for tokens (Credential Manager / Keychain / Secret Service).
+keyring = "4"
+notify-rust = "4"
+open = "5"
+rfd = "0.16"
+
+[dev-dependencies]
+egui_kittest = { version = "0.38", features = ["wgpu", "snapshot", "eframe"] }
+egui_system_font_provider = "0.38"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = true
+panic = "abort"
+
+[profile.dev.package."*"]
+opt-level = 2
