@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/icon.svg" width="96" height="96" alt="natter icon">
+  <img src="docs/art/banner.png" width="800" alt="natter, a lightweight native Slack desktop client in Rust: a channel with threads, reactions and files, in a dark window over a warm blurred backdrop">
 </p>
 
 <h1 align="center">natter</h1>
