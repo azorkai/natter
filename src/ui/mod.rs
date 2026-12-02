@@ -2,6 +2,7 @@
 //! [`Command`]s; the submodules draw.
 
 mod frame;
+mod icons;
 mod login;
 mod messages;
 mod panels;

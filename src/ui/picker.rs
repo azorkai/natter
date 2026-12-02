@@ -1,7 +1,8 @@
 //! The emoji picker, for reactions and for the composer.
 
-use egui::{RichText, Sense, Vec2};
+use egui::{Sense, Vec2};
 
+use super::icons::{self, Icon};
 use super::theme::{self, Palette};
 use super::{NatterApp, PickerTarget};
 use crate::emoji::{self, EmojiRef};
@@ -45,10 +46,7 @@ pub fn show(app: &mut NatterApp, ctx: &egui::Context, pal: &Palette) {
             ui.horizontal(|ui| {
                 ui.label(theme::text("Pick an emoji", 14.0, theme::BOLD).color(pal.ink));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui
-                        .add(egui::Button::new(RichText::new("✕").color(pal.muted)).frame(false))
-                        .clicked()
-                    {
+                    if icons::button(ui, pal, Icon::Close, 14.0, 24.0).clicked() {
                         open = false;
                     }
                 });

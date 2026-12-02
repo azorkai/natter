@@ -2,6 +2,7 @@
 
 use egui::{RichText, Sense, Stroke, Vec2};
 
+use super::icons::{self, Icon};
 use super::messages::{self, apply_actions, Action, Ctx};
 use super::sidebar::presence_dot;
 use super::theme::{self, Palette};
@@ -30,10 +31,7 @@ fn title(ui: &mut egui::Ui, pal: &Palette, title: &str, sub: Option<&str>) -> bo
                     ui.label(theme::text(s, 13.0, theme::REGULAR).color(pal.muted));
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    let b = ui.add(
-                        egui::Button::new(RichText::new("✕").size(14.0).color(pal.muted))
-                            .frame(false),
-                    );
+                    let b = icons::button(ui, pal, Icon::Close, 14.0, 24.0);
                     b.widget_info(|| {
                         egui::WidgetInfo::labeled(egui::Role::Button, true, "Close panel")
                     });

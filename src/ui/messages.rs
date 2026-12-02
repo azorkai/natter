@@ -3,6 +3,7 @@
 
 use egui::{Align2, Color32, CornerRadius, FontId, Pos2, Rect, RichText, Sense, Stroke, Vec2};
 
+use super::icons::{self, Icon};
 use super::sidebar::presence_dot;
 use super::theme::{self, Palette};
 use super::{DraftKey, Editing, NatterApp, PickerTarget, TimeFmt};
@@ -182,9 +183,12 @@ fn header(app: &mut NatterApp, ui: &mut egui::Ui, pal: &Palette, channel: &str) 
             ui.horizontal(|ui| {
                 let title = match conv.kind {
                     ConvKind::Channel => format!("# {label}"),
-                    ConvKind::Private => format!("🔒 {label}"),
                     _ => label.clone(),
                 };
+                if conv.kind == ConvKind::Private {
+                    let (r, _) = ui.allocate_exact_size(Vec2::splat(16.0), Sense::hover());
+                    icons::paint(ui.painter(), r.center(), 15.0, Icon::Lock, pal.ink);
+                }
                 if conv.kind == ConvKind::Dm {
                     let (r, _) = ui.allocate_exact_size(Vec2::splat(12.0), Sense::hover());
                     presence_dot(ui.painter(), r.center(), 5.0, presence, pal, pal.bg);
@@ -196,21 +200,19 @@ fn header(app: &mut NatterApp, ui: &mut egui::Ui, pal: &Palette, channel: &str) 
                 if conv.kind == ConvKind::Dm && resp.clicked() {
                     profile = conv.dm_user.clone();
                 }
-                let star = if starred { "★" } else { "☆" };
-                let star_resp = ui
-                    .add(
-                        egui::Button::new(RichText::new(star).size(16.0).color(if starred {
-                            pal.accent
-                        } else {
-                            pal.muted
-                        }))
-                        .frame(false),
-                    )
-                    .on_hover_text(if starred {
-                        "Remove from Starred"
-                    } else {
-                        "Star this conversation"
-                    });
+                let star_resp = icons::button_colored(
+                    ui,
+                    pal,
+                    Icon::Star { filled: starred },
+                    16.0,
+                    28.0,
+                    if starred { pal.accent } else { pal.muted },
+                )
+                .on_hover_text(if starred {
+                    "Remove from Starred"
+                } else {
+                    "Star this conversation"
+                });
                 star_resp
                     .widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "Star"));
                 if star_resp.clicked() {
@@ -622,8 +624,8 @@ fn hover_actions(
     rect: Rect,
 ) {
     let pal = cx.pal;
-    let mut buttons: Vec<(&str, &str, Action)> = vec![(
-        "☺",
+    let mut buttons: Vec<(Icon, &str, Action)> = vec![(
+        Icon::Smile,
         "Add reaction",
         Action::Picker {
             channel: channel.to_string(),
@@ -632,7 +634,7 @@ fn hover_actions(
     )];
     if !in_thread && !m.is_thread_reply() {
         buttons.push((
-            "💬",
+            Icon::Thread,
             "Reply in thread",
             Action::OpenThread {
                 channel: channel.to_string(),
@@ -646,10 +648,10 @@ fn hover_actions(
         &|id| ws.users.get(id).map(|u| u.name.clone()),
         &|id| ws.conv(id).map(|c| c.name.clone()),
     );
-    buttons.push(("⎘", "Copy text", Action::CopyText(text)));
+    buttons.push((Icon::Copy, "Copy text", Action::CopyText(text)));
     if mine {
         buttons.push((
-            "✏",
+            Icon::Pencil,
             "Edit message",
             Action::Edit {
                 channel: channel.to_string(),
@@ -657,7 +659,7 @@ fn hover_actions(
             },
         ));
         buttons.push((
-            "🗑",
+            Icon::Trash,
             "Delete message",
             Action::Delete {
                 channel: channel.to_string(),
@@ -683,12 +685,8 @@ fn hover_actions(
                 .show(ui, |ui| {
                     ui.horizontal(|ui| {
                         ui.spacing_mut().item_spacing.x = 2.0;
-                        for (glyph, tip, action) in buttons {
-                            let b =
-                                egui::Button::new(RichText::new(glyph).size(15.0).color(pal.muted))
-                                    .frame(false)
-                                    .min_size(Vec2::splat(28.0));
-                            let resp = ui.add(b).on_hover_text(tip);
+                        for (icon, tip, action) in buttons {
+                            let resp = icons::button(ui, pal, icon, 15.0, 28.0).on_hover_text(tip);
                             resp.widget_info(|| {
                                 egui::WidgetInfo::labeled(egui::Role::Button, true, tip)
                             });
@@ -871,11 +869,19 @@ fn reactions(ui: &mut egui::Ui, cx: &mut Ctx, channel: &str, m: &Message) {
         }
         let add = ui
             .add(
-                egui::Button::new(RichText::new("☺+").size(13.0).color(pal.muted))
+                egui::Button::new("")
                     .corner_radius(12)
                     .min_size(Vec2::new(34.0, 24.0)),
             )
             .on_hover_text("Add reaction");
+        add.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "Add reaction"));
+        icons::paint(
+            ui.painter(),
+            add.rect.center(),
+            17.0,
+            Icon::SmilePlus,
+            pal.muted,
+        );
         if add.clicked() {
             cx.actions.push(Action::Picker {
                 channel: channel.to_string(),
@@ -1273,22 +1279,13 @@ pub fn composer(
                 });
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 2.0;
-                let a = ui
-                    .add(
-                        egui::Button::new(RichText::new("📎").size(15.0).color(pal.muted))
-                            .frame(false),
-                    )
+                let a = icons::button(ui, pal, Icon::Clip, 15.0, 28.0)
                     .on_hover_text("Attach a file (or drop it on the window)");
                 a.widget_info(|| {
                     egui::WidgetInfo::labeled(egui::Role::Button, true, "Attach a file")
                 });
                 attach = a.clicked();
-                let e = ui
-                    .add(
-                        egui::Button::new(RichText::new("☺").size(16.0).color(pal.muted))
-                            .frame(false),
-                    )
-                    .on_hover_text("Emoji");
+                let e = icons::button(ui, pal, Icon::Smile, 16.0, 28.0).on_hover_text("Emoji");
                 e.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "Emoji"));
                 pick = e.clicked();
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {

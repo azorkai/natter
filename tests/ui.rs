@@ -138,6 +138,53 @@ fn picker_light() {
     check("picker", false);
 }
 
+/// The tests draw with system fonts (user emoji need them), which can hide a symbol that only
+/// this machine happens to have: macOS and Linux CI machines then panic, or users see tofu.
+/// So every non-ASCII character the UI code itself writes must be in the embedded fonts;
+/// anything else is painted with shapes (see `ui/icons.rs`).
+#[test]
+fn ui_text_uses_only_embedded_glyphs() {
+    let ctx = egui::Context::default();
+    natter::ui::theme::install(&ctx);
+    let mut out = ctx.run_pass(egui::RawInput::default(), |_| {});
+    out.textures_delta.clear();
+    let font = egui::FontId::proportional(14.0);
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/src/ui");
+    let mut missing = Vec::new();
+    let mut checked = 0;
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|e| e != "rs") {
+            continue;
+        }
+        let text = std::fs::read_to_string(&path).unwrap();
+        for (n, line) in text.lines().enumerate() {
+            let code = line.split("//").next().unwrap_or("");
+            for c in code.chars().filter(|c| !c.is_ascii()) {
+                checked += 1;
+                if !ctx.fonts_mut(|f| f.has_glyph(&font, c)) {
+                    missing.push(format!(
+                        "{}:{}: {c:?} (U+{:04X})",
+                        path.file_name().unwrap().to_string_lossy(),
+                        n + 1,
+                        c as u32
+                    ));
+                }
+            }
+        }
+    }
+    assert!(checked > 0, "found no non-ASCII UI text to check");
+    assert!(
+        missing.is_empty(),
+        "draw these with ui/icons.rs instead of text:
+{}",
+        missing.join(
+            "
+"
+        )
+    );
+}
+
 /// The demo workspace, but talking to an observable backend instead of the demo shortcuts.
 fn observed() -> (NatterApp, Receiver<Command>) {
     let (handle, rx) = backend::detached();
