@@ -23,7 +23,7 @@ jobs:
             target: x86_64-pc-windows-msvc
           - os: macos-latest
             target: aarch64-apple-darwin
-          - os: macos-13
+          - os: macos-latest
             target: x86_64-apple-darwin
           - os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
@@ -58,7 +58,7 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           name="natter-${{ github.ref_name }}-${{ matrix.target }}"
-          ./packaging/macos-bundle.sh target/${{ matrix.target }}/release/natter "${GITHUB_REF_NAME#v}"
+          bash packaging/macos-bundle.sh target/${{ matrix.target }}/release/natter "${GITHUB_REF_NAME#v}"
           mkdir "$name"
           mv natter.app "$name/"
           cp README.md LICENSE-MIT LICENSE-APACHE slack-app-manifest.yaml "$name/"
